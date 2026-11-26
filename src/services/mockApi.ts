@@ -185,8 +185,10 @@ class MockAPIClient {
   async predictManual(features: FeatureVector): Promise<PredictionResponse> {
     // Simple mock prediction logic
     const baseYield = 180;
-    const phFactor = features.d7_ph_mean >= 5.8 && features.d7_ph_mean <= 6.5 ? 1.0 : 0.85;
-    const luxFactor = Math.min(features.d7_lux_mean / 25000, 1.2);
+    const ph = features.d7_ph_mean ?? 6.2; // demo fallback when a field is left empty
+    const lux = features.d7_lux_mean ?? 25000;
+    const phFactor = ph >= 5.8 && ph <= 6.5 ? 1.0 : 0.85;
+    const luxFactor = Math.min(lux / 25000, 1.2);
     const yieldValue = baseYield * phFactor * luxFactor;
 
     const category = yieldValue < 150 ? "Low" : yieldValue < 200 ? "Medium" : "High";

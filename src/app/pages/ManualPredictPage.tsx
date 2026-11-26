@@ -238,7 +238,7 @@ function InputField({
   step,
 }: {
   label: string;
-  value: number;
+  value: number | undefined; // undefined while the field is empty
   onChange: (value: string) => void;
   unit: string;
   min: number;
@@ -252,7 +252,7 @@ function InputField({
       </label>
       <input
         type="number"
-        value={value}
+        value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         min={min}
         max={max}

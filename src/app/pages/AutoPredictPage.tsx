@@ -177,12 +177,12 @@ export function AutoPredictPage({ demoMode }: AutoPredictPageProps) {
   );
 }
 
-function FeatureItem({ label, value, unit }: { label: string; value: number; unit: string }) {
+function FeatureItem({ label, value, unit }: { label: string; value: number | undefined; unit: string }) {
   return (
     <div className="border rounded-lg p-3 bg-gray-50">
       <div className="text-xs text-gray-600 mb-1">{label}</div>
       <div className="text-lg font-semibold text-gray-900">
-        {value.toFixed(2)} <span className="text-sm font-normal text-gray-600">{unit}</span>
+        {value === undefined ? "—" : value.toFixed(2)} <span className="text-sm font-normal text-gray-600">{unit}</span>
       </div>
     </div>
   );
