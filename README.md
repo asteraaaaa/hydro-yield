@@ -1,421 +1,138 @@
-# 🌱 HydroYield
+# 🌱 HydroYield — AIoT Yield Decision Support for NFT Hydroponics
 
-**Production-Grade AIoT Decision-Support System for Early-Stage Hydroponic Yield Intelligence**
+HydroYield predicts the final lettuce yield of an NFT (Nutrient Film Technique) hydroponic system from **its first week of sensor data**, so growers can act while there is still time.
 
-![System Architecture](https://img.shields.io/badge/Stack-FastAPI%20%2B%20React%20%2B%20TypeScript-blue)
-![ML Models](https://img.shields.io/badge/ML-Random%20Forest%20%2B%20KMeans-green)
-![License](https://img.shields.io/badge/License-Reference%20Implementation-orange)
+It is a full-stack web app: a **FastAPI** backend serving machine learning models and a **React** dashboard. It streams simulated IoT telemetry, turns it into early-growth features, and returns a yield estimate, a yield category, a growth-pattern cluster and recommendations.
 
----
+📄 **Report:** [`docs/CSC4704 Report.pdf`](docs/CSC4704%20Report.pdf), *AIoT-Enabled Yield Prediction and Decision Support in NFT Hydroponic Farming* (IEEE format, CSC4704 group project, Universiti Putra Malaysia)
 
-## 📌 Overview
+🔗 **Where the models come from:** [**NFT_Hydroponic**](https://github.com/asteraaaaa/NFT_Hydroponic), our CSC4600 Data Mining project, built the data fusion pipeline and trained the models used here.
 
-HydroYield is a comprehensive AIoT decision-support system designed to predict final crop yield using **early-stage environmental data (≥7 days)** from hydroponic farming systems. The system combines machine learning, real-time telemetry, and agronomic expertise to provide:
-
-✅ **Yield Predictions**: Estimate final harvest weight (grams)  
-✅ **Category Classification**: Low / Medium / High yield classification  
-✅ **Growth Pattern Clustering**: Identify growth clusters for comparison  
-✅ **Explainability**: Feature importance and transparent predictions  
-✅ **Safe Recommendations**: Actionable guidance without dosing quantities  
-✅ **Stability Assessment**: Environmental variability monitoring  
+![Manual prediction: yield estimate, yield category, growth-pattern cluster and stability](docs/images/manual-prediction.jpg)
 
 ---
 
-## 🎯 Key Features
+## ✨ Features
 
-### For Growers
-- **Early Yield Forecasting**: Know expected yield ≥7 days before harvest
-- **Environmental Optimization**: Data-driven recommendations for pH, EC, temperature, light
-- **Risk Detection**: Stability alerts for unstable conditions
-- **Growth Benchmarking**: Compare against typical growth patterns
+| Page | What it does |
+| --- | --- |
+| **Dashboard** | Live sensor cards (air and water temperature, pH, EC, TDS, light, humidity), time-series charts (24 h to 14 d), and a stability score. Six simulation scenarios: Stable Farm, pH Drift, Heat Stress, Nutrient Dilution, Light Spike, Random Noise. |
+| **Manual Predict** | Enter 7-day average conditions and get a yield estimate (g), a Low / Medium / High category with confidence, the growth-pattern cluster, feature importance and ranked recommendations. |
+| **Auto Predict** | Computes the 7-day features from the recorded telemetry and predicts from them. |
+| **History** | Past analyses, saved in a local SQLite database. |
 
-### For Researchers
-- **Scenario Simulation**: Test 6 different environmental scenarios
-- **Model Serving**: Production-ready ML pipeline
-- **Data Export**: Analysis history and telemetry export
-- **Offline Operation**: No cloud dependencies
+**Demo Mode** (on by default) runs the whole UI with mock data in the browser, so the app can be shown without the backend. Untick it to use the real models.
 
-### For Engineers
-- **Clean Architecture**: Separated backend (FastAPI) and frontend (React + TS)
-- **RESTful API**: Complete API documentation with Swagger/ReDoc
-- **Mock Mode**: Demo without backend setup
-- **Extensible**: Easy to add scenarios, features, or models
+![Live dashboard with sensor readings, stability score and time-series history](docs/images/dashboard.jpg)
 
 ---
 
-## 🏗️ System Architecture
+## 🧠 Models
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                   FRONTEND (React + TS)                 │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐ │
-│  │Dashboard │  │  Manual  │  │   Auto   │  │History │ │
-│  │  Page    │  │ Predict  │  │ Predict  │  │  Page  │ │
-│  └──────────┘  └──────────┘  └──────────┘  └────────┘ │
-│         │              │             │            │     │
-│         └──────────────┴─────────────┴────────────┘     │
-│                        │                                │
-│              ┌─────────▼─────────┐                      │
-│              │   API Client      │                      │
-│              │  (Mock / Real)    │                      │
-│              └─────────┬─────────┘                      │
-└─────────────────────────│──────────────────────────────┘
-                          │ HTTP/JSON
-┌─────────────────────────▼──────────────────────────────┐
-│                 BACKEND (FastAPI)                      │
-│  ┌────────────────────────────────────────────────┐   │
-│  │              API Endpoints                      │   │
-│  │  /predict/manual  /predict/auto  /telemetry/*  │   │
-│  └──────────┬────────────────┬─────────────┬──────┘   │
-│             │                │             │           │
-│  ┌──────────▼─────┐  ┌──────▼──────┐  ┌──▼────────┐  │
-│  │ Model Loader   │  │  Telemetry  │  │ Database  │  │
-│  │ • Regressor    │  │  Generator  │  │ (SQLite)  │  │
-│  │ • Classifier   │  │ • Scenarios │  │           │  │
-│  │ • Clusterer    │  │ • IoT Sim   │  │           │  │
-│  └────────┬───────┘  └──────┬──────┘  └───────────┘  │
-│           │                  │                         │
-│  ┌────────▼──────────────────▼─────────────────────┐  │
-│  │          Services Layer                         │  │
-│  │  • Feature Aggregator                           │  │
-│  │  • Stability Scorer                             │  │
-│  │  • Cluster Interpreter                          │  │
-│  │  • Recommendations Engine                       │  │
-│  └─────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────┘
-```
+Trained in [NFT_Hydroponic](https://github.com/asteraaaaa/NFT_Hydroponic) (`Phase05_Model_Building`) on the [HydroGrowNet](https://data.mendeley.com/datasets/g6cm3v3wdp/5) experiments. Inputs are seven Day-7 sensor means: pH, EC, TDS, water temperature, light, relative humidity and air temperature.
+
+| File (`backend/models/`) | Model | Output |
+| --- | --- | --- |
+| `rf_yield_regressor_v1.pkl` | Random Forest regressor | final yield in grams |
+| `rf_yield_classifier_v1.pkl` | Random Forest classifier | Low / Medium / High, with class probabilities |
+| `yield_class_thresholds.pkl` | yield cut-offs used to label the classes in training | 101.4 g and 280 g |
+| `kmeans_growth_clusters_v1.pkl` | K-Means, 4 clusters (on the raw sensor means) | growth-pattern profile |
+| `scaler_v1.pkl` | StandardScaler exported with the models | loaded at startup, not used for prediction |
+
+In the report's evaluation, the Random Forest reached **MAE ≈ 22 g, RMSE ≈ 29 g**, and the accuracy did not improve when using Day 14 instead of Day 7. That is why HydroYield predicts after one week.
 
 ---
 
-## 🚀 Quick Start
+## 🏗️ Architecture
 
-### **Option 1: Demo Mode (Frontend Only)**
-
-```bash
-# Clone and navigate
-cd hydroyield
-
-# Install dependencies
-npm install
-
-# Start dev server
-npm run dev
-
-# Open browser to http://localhost:5173
+```
+React + Vite (src/)  ──HTTP/JSON──►  FastAPI (backend/main.py)
+  Dashboard                           ├─ telemetry_generator   simulated sensor streams
+  Manual / Auto Predict               ├─ feature_aggregator    7-day feature vectors
+  History                             ├─ model_loader          scikit-learn models (.pkl)
+  services/api.ts  (real backend)     ├─ stability_scorer      sensor stability score
+  services/mockApi.ts (demo mode)     ├─ cluster_interpreter   cluster labels and advice
+                                      ├─ recommendations_engine
+                                      └─ database/db_manager   SQLite history
 ```
 
-✅ Demo mode runs immediately with mock data!
+The report proposes a four-layer AIoT design: ESP32 sensing, edge connectivity, cloud ingestion, and an application layer. This repository implements the **application layer**, with simulated telemetry standing in for live sensors.
 
-### **Option 2: Full Stack (Recommended)**
+* Full endpoint reference: [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)
+* System design: [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md)
+* Interactive API docs while the backend runs: http://localhost:8000/docs
 
-#### Terminal 1: Backend
-```bash
-cd backend
-python3 -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-```
+---
 
-#### Terminal 2: Frontend
+## 🚀 Run It
+
+**Requirements:** Node.js 18+ and Python 3.10+.
+
+**1. Frontend**
+
 ```bash
 npm install
-npm run dev
+npm run dev            # http://localhost:5173 (Demo Mode works without the backend)
 ```
 
-Visit: http://localhost:5173  
-API Docs: http://localhost:8000/docs
+**2. Backend** (in a second terminal, from the repository root)
 
-📖 **Detailed instructions:** See [SETUP_INSTRUCTIONS.md](./SETUP_INSTRUCTIONS.md)
-
----
-
-## 📊 System Workflow
-
-### 1. **Dashboard: Live Monitoring**
-- Start telemetry simulation (6 scenarios available)
-- Monitor live sensor readings (air temp, water temp, pH, EC, TDS, light, humidity)
-- View time-series charts with configurable windows (24h / 3d / 7d / 14d)
-- Check environmental stability
-
-### 2. **Manual Prediction**
-- Enter early-stage environmental values manually
-- Get yield estimate + category + growth cluster
-- View feature importance
-- Receive ranked recommendations
-
-### 3. **Auto Prediction**
-- System computes features from telemetry window
-- Automatic stability assessment
-- Same predictions + transparency into computed features
-
-### 4. **History**
-- Browse saved analyses
-- Compare predictions over time
-- Export results
-
----
-
-## 🧪 ML Models
-
-The system uses three pre-trained models:
-
-| Model | Type | Purpose | Output |
-|-------|------|---------|--------|
-| **Regressor** | Random Forest | Yield estimation | Grams (continuous) |
-| **Classifier** | Random Forest | Yield category | Low / Medium / High |
-| **Clusterer** | KMeans | Growth pattern | Cluster 0-3 |
-
-### Model Input Features (Day 7 Means)
-
-1. **d7_air_temp_mean** - Air temperature (°C)
-2. **d7_lux_mean** - Light intensity (lux)
-3. **d7_ph_mean** - pH level
-4. **d7_water_temp_mean** - Water temperature (°C)
-5. **d7_rh_mean** - Relative humidity (%)
-6. **d7_ec_mean** - Electrical conductivity (mS/cm)
-7. **d7_tds_mean** - Total dissolved solids (ppm)
-
-**Note:** Identifier columns (experiment, treatment, replicate, plant_no) are **NEVER** used as model inputs.
-
----
-
-## 📡 Telemetry Scenarios
-
-| Scenario | Description |
-|----------|-------------|
-| **Stable Farm** | Optimal, balanced conditions |
-| **pH Drift** | Gradual pH decline over time |
-| **Heat Stress** | Elevated air/water temperatures |
-| **Nutrient Dilution** | EC gradually decreasing |
-| **Light Spike** | Periodic light intensity spikes |
-| **Random Noise** | High variability across sensors |
-
----
-
-## 🔍 Explainability
-
-### Feature Importance
-Global importance from Random Forest regressor showing which environmental factors most influence yield.
-
-### Cluster Interpretation
-Each cluster has human-readable descriptions:
-- **Cluster 0**: Optimal Balanced
-- **Cluster 1**: Warm Moderate
-- **Cluster 2**: Cool High-Light
-- **Cluster 3**: Nutrient-Rich Balanced
-
-### Stability Score
-Heuristic assessment (0-100) based on sensor variability:
-- **Stable (75-100)**: Reliable predictions
-- **Moderate (50-74)**: Moderate confidence
-- **Unstable (<50)**: High variability, stabilize first
-
----
-
-## ⚙️ Recommendations Engine
-
-Generates **safe, actionable recommendations** with these constraints:
-
-✅ **No dosing quantities** - Only "consider increasing/decreasing gradually"  
-✅ **Controllable parameters** - Focus on pH, EC, temperature, light  
-✅ **Ranked by priority** - Based on importance × deviation × stability  
-✅ **Safety cautions** - Every recommendation includes safety notes  
-
-Example recommendation:
-```
-Priority: High
-Action: Consider gradually decreasing pH
-Reason: pH is above optimal range (6.8 > 6.5). Feature importance: 15.00%.
-Caution: Adjust pH gradually over 24-48 hours. Use pH down products carefully. Monitor frequently.
+```bash
+./run-backend.sh       # creates backend/venv, installs requirements, starts the API
 ```
 
----
+Or start it manually:
 
-## 🛡️ Safety & Disclaimers
+```bash
+python -m venv backend/venv
+source backend/venv/bin/activate        # Windows: backend\venv\Scripts\activate
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload --port 8000
+```
 
-**⚠️ THIS IS A DECISION-SUPPORT TOOL ONLY**
+Then untick **Demo Mode** in the app. Set `VITE_API_URL` if the backend is not on `http://localhost:8000`.
 
-- ❌ **Not for automated control** - Does not operate actuators or dosing systems
-- ❌ **Not prescriptive** - Provides guidance, not instructions
-- ❌ **Requires expertise** - Consult agronomic professionals before changes
-- ✅ **Gradual adjustments** - All recommendations emphasize slow, monitored changes
-- ✅ **Offline operation** - No cloud dependencies or data leakage
-
-**Not designed for:**
-- Collecting personally identifiable information (PII)
-- Production deployment without additional security/validation
-- Direct actuator control
+| Command | |
+| --- | --- |
+| `npm run build` | type-check and build into `dist/` |
+| `npm run typecheck` | TypeScript check only |
+| `npm run preview` | serve the production build |
 
 ---
 
 ## 📂 Project Structure
 
 ```
-hydroyield/
-├── backend/                     # FastAPI Backend
-│   ├── main.py                  # API server entry point
-│   ├── models/
-│   │   ├── model_loader.py      # ML model serving
-│   │   ├── *.pkl                # Pre-trained models (user-provided)
-│   ├── services/
-│   │   ├── telemetry_generator.py
-│   │   ├── feature_aggregator.py
-│   │   ├── stability_scorer.py
-│   │   ├── cluster_interpreter.py
-│   │   └── recommendations_engine.py
-│   ├── database/
-│   │   └── db_manager.py        # SQLite manager
-│   ├── schemas/
-│   │   ├── requests.py          # Pydantic request models
-│   │   └── responses.py         # Pydantic response models
+├── backend/
+│   ├── main.py              # FastAPI app and endpoints
+│   ├── models/              # trained models (.pkl) + model_loader.py
+│   ├── services/            # telemetry, features, stability, clusters, recommendations
+│   ├── schemas/             # request / response models
+│   ├── database/            # SQLite history (backend/data/, created at runtime)
 │   └── requirements.txt
-│
-├── src/                         # React + TypeScript Frontend
-│   ├── app/
-│   │   ├── App.tsx              # Main app component
-│   │   └── pages/
-│   │       ├── DashboardPage.tsx
-│   │       ├── ManualPredictPage.tsx
-│   │       ├── AutoPredictPage.tsx
-│   │       └── HistoryPage.tsx
-│   ├── components/              # Reusable UI components
-│   │   ├── KpiCard.tsx
-│   │   ├── TimeSeriesChart.tsx
-│   │   ├── PredictionCards.tsx
-│   │   ├── RecommendationList.tsx
-│   │   └── ...
-│   ├── services/
-│   │   ├── api.ts               # API client
-│   │   └── mockApi.ts           # Mock API for demo mode
+├── src/
+│   ├── app/                 # App.tsx and the four pages
+│   ├── components/          # cards, charts and controls
+│   ├── services/            # api.ts (backend) and mockApi.ts (demo mode)
 │   └── types/
-│       └── index.ts             # TypeScript type definitions
-│
-├── SETUP_INSTRUCTIONS.md        # Detailed setup guide
-├── API_CONTRACT.md              # Complete API documentation
-└── README.md                    # This file
+├── docs/                    # report, API contract, system design, screenshots
+├── run-backend.sh
+└── run-frontend.sh
 ```
 
 ---
 
-## 🔧 Technologies
+## ⚠️ Disclaimer
 
-**Backend:**
-- FastAPI (Python 3.8+)
-- scikit-learn (ML models)
-- Pydantic (validation)
-- SQLite (database)
-- NumPy, Pandas
+HydroYield is a decision-support prototype. It does not control equipment, and its predictions come from experiment data, so treat them as guidance rather than guarantees.
 
-**Frontend:**
-- React 18
-- TypeScript
-- Vite (build tool)
-- Recharts (data visualization)
-- Tailwind CSS (styling)
-- Lucide React (icons)
+## 👥 Team
 
----
+* Nurul Izzah Mardhiyyah Binti Mahmud
+* Filzah Irdina Binti Ramdan
+* Hariani Prahana Binti Moh Ramli
+* Adibah Nawal Binti Muhammad Lukman
 
-## 📖 Documentation
+## 📜 Licence
 
-- **[SETUP_INSTRUCTIONS.md](./SETUP_INSTRUCTIONS.md)** - Complete setup and run guide
-- **[API_CONTRACT.md](./API_CONTRACT.md)** - Full API specification with examples
-- **Interactive API Docs** - http://localhost:8000/docs (when backend is running)
-
----
-
-## 🧩 Extending the System
-
-### Add a New Scenario
-Edit `backend/services/telemetry_generator.py` and add to `SCENARIOS` dict.
-
-### Customize Optimal Ranges
-Edit `backend/services/recommendations_engine.py` → `OPTIMAL_RANGES`.
-
-### Add New Features
-1. Update model training to include new feature
-2. Add feature to `expected_features` in model loader
-3. Update frontend input forms
-
-### Integrate Real IoT Sensors
-Replace `telemetry_generator.py` with real sensor data ingestion (MQTT, HTTP, etc.).
-
----
-
-## 🎓 Use Cases
-
-1. **Commercial Hydroponics**: Early yield forecasting for planning and sales
-2. **Research**: Experiment analysis and environmental optimization
-3. **Education**: Teaching ML applications in agriculture
-4. **IoT Demonstrations**: Showcase AIoT decision-support systems
-
----
-
-## 🤝 Contributing
-
-This is a reference implementation. To adapt for your use case:
-
-1. Train models on your own dataset
-2. Adjust optimal ranges for your crops
-3. Customize cluster descriptions
-4. Add crop-specific scenarios
-5. Implement authentication for production
-
----
-
-## 📄 License
-
-This is a **reference implementation** for educational and demonstration purposes.
-
-**For production use:**
-- Add authentication and authorization
-- Implement rate limiting
-- Add comprehensive input validation
-- Conduct security audit
-- Add logging and monitoring
-- Implement backup and recovery
-
----
-
-## 🙋 FAQ
-
-**Q: Can I use this in production?**  
-A: This is a reference implementation. Additional security, testing, and validation required for production.
-
-**Q: What if I don't have pre-trained models?**  
-A: The system includes mock models for demonstration. Train your own models on real data for actual predictions.
-
-**Q: Can it control my hydroponic system automatically?**  
-A: **No.** This is a decision-support tool only. It provides recommendations, not automated control.
-
-**Q: Does it work offline?**  
-A: Yes! Fully offline with SQLite database and local model serving.
-
-**Q: What crops is it designed for?**  
-A: The system is crop-agnostic. Optimal ranges and models should be trained for your specific crop.
-
----
-
-## 📞 Support
-
-- **API Documentation**: http://localhost:8000/docs
-- **Setup Guide**: [SETUP_INSTRUCTIONS.md](./SETUP_INSTRUCTIONS.md)
-- **API Contract**: [API_CONTRACT.md](./API_CONTRACT.md)
-
----
-
-## ✨ Acknowledgments
-
-Built with open-source technologies:
-- FastAPI by Sebastián Ramírez
-- React by Meta
-- scikit-learn by scikit-learn developers
-- Recharts by recharts team
-
----
-
-**HydroYield v1.0** - Early-Stage Hydroponic Yield Intelligence  
-*Helping growers make data-driven decisions with confidence*
-
-🌱 **Grow Smarter, Not Harder** 🌱
+[MIT](LICENSE)
